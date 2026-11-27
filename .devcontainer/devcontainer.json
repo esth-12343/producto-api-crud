@@ -1,0 +1,12 @@
+{
+  "name": "producto-api",
+  "image": "mcr.microsoft.com/devcontainers/java:21",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "API Spring Boot", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "chmod +x mvnw && ./mvnw -q -DskipTests package",
+  "customizations": {
+    "vscode": { "extensions": ["vscjava.vscode-java-pack", "vmware.vscode-spring-boot"] }
+  }
+}
