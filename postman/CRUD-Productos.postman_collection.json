@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "CRUD Productos - Spring Boot",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://producto-api-pjgvqp6vvq69c7xrp-8080.app.github.dev/api/productos" },
+    { "key": "id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Listar productos (GET)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.test('Devuelve un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}" }
+    },
+    {
+      "name": "2. Crear producto (POST)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 201', () => pm.response.to.have.status(201));",
+        "const p = pm.response.json();",
+        "pm.test('Tiene id', () => pm.expect(p.id).to.be.a('number'));",
+        "pm.collectionVariables.set('id', p.id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Monitor Samsung 24\",\n  \"precio\": 650.00,\n  \"stock\": 8\n}" },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "3. Obtener producto por id (GET)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.test('Nombre correcto', () => pm.expect(pm.response.json().nombre).to.eql('Monitor Samsung 24'));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/{{id}}" }
+    },
+    {
+      "name": "4. Actualizar producto (PUT)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.test('Precio actualizado', () => pm.expect(pm.response.json().precio).to.eql(599.9));"
+      ] } }],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Monitor Samsung 24 (oferta)\",\n  \"precio\": 599.90,\n  \"stock\": 6\n}" },
+        "url": "{{baseUrl}}/{{id}}"
+      }
+    },
+    {
+      "name": "5. Validación: crear inválido (POST 400)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 400 por datos inválidos', () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\",\n  \"precio\": -5,\n  \"stock\": 1\n}" },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "6. Eliminar producto (DELETE)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 204', () => pm.response.to.have.status(204));"
+      ] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/{{id}}" }
+    },
+    {
+      "name": "7. Verificar eliminado (GET 404)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status 404', () => pm.response.to.have.status(404));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/{{id}}" }
+    }
+  ]
+}
