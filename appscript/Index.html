@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f9; margin:0; padding:24px; color:#222; }
+    .contenedor { max-width:900px; margin:auto; }
+    h1 { color:#1a3d7c; margin-bottom:4px; }
+    .sub { color:#666; margin-top:0; }
+    .card { background:#fff; border-radius:8px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,.1); margin-bottom:20px; }
+    form { display:grid; grid-template-columns:2fr 1fr 1fr auto auto; gap:10px; align-items:end; }
+    label { font-size:13px; color:#555; display:block; margin-bottom:4px; }
+    input { width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box; }
+    button { padding:9px 14px; border:none; border-radius:4px; cursor:pointer; color:#fff; }
+    .azul { background:#1a73e8; } .gris { background:#888; } .verde { background:#188038; } .rojo { background:#d93025; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:10px; border-bottom:1px solid #eee; text-align:left; }
+    th { background:#1a3d7c; color:#fff; }
+    td button { padding:6px 10px; font-size:13px; }
+    #msg { padding:10px; border-radius:4px; display:none; margin-bottom:16px; }
+    .ok { background:#e6f4ea; color:#188038; } .err { background:#fce8e6; color:#d93025; }
+  </style>
+</head>
+<body>
+<div class="contenedor">
+  <h1>CRUD de Productos</h1>
+  <p class="sub">Página en Google Apps Script que invoca servicios REST de Spring Boot</p>
+
+  <div id="msg"></div>
+
+  <div class="card">
+    <h3 id="tituloForm">Nuevo producto</h3>
+    <form id="form" onsubmit="guardar(event)">
+      <input type="hidden" id="id">
+      <div><label>Nombre</label><input id="nombre" required></div>
+      <div><label>Precio (S/)</label><input id="precio" type="number" step="0.01" min="0" required></div>
+      <div><label>Stock</label><input id="stock" type="number" min="0" step="1" required></div>
+      <button type="submit" class="azul" id="btnGuardar">Crear</button>
+      <button type="button" class="gris" onclick="limpiar()">Cancelar</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Listado <button class="verde" onclick="cargar()" style="float:right">Recargar</button></h3>
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+      <tbody id="tabla"><tr><td colspan="5">Cargando...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function mensaje(texto, tipo) {
+    const m = document.getElementById('msg');
+    m.textContent = texto; m.className = tipo; m.style.display = 'block';
+    setTimeout(() => m.style.display = 'none', 4000);
+  }
+  function error(e) { mensaje(e.message || e, 'err'); }
+
+  // READ
+  function cargar() {
+    google.script.run.withSuccessHandler(pintar).withFailureHandler(error).listarProductos();
+  }
+
+  function pintar(lista) {
+    const tb = document.getElementById('tabla');
+    if (!lista || lista.length === 0) { tb.innerHTML = '<tr><td colspan="5">Sin productos</td></tr>'; return; }
+    tb.innerHTML = '';
+    lista.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + p.id + '</td><td></td><td>S/ ' + Number(p.precio).toFixed(2) + '</td><td>' + p.stock + '</td>' +
+        '<td><button class="azul" onclick="editar(' + p.id + ')">Editar</button> ' +
+        '<button class="rojo" onclick="eliminar(' + p.id + ')">Eliminar</button></td>';
+      tr.children[1].textContent = p.nombre;
+      tb.appendChild(tr);
+    });
+  }
+
+  // CREATE / UPDATE
+  function guardar(ev) {
+    ev.preventDefault();
+    const id = document.getElementById('id').value;
+    const producto = {
+      nombre: document.getElementById('nombre').value.trim(),
+      precio: parseFloat(document.getElementById('precio').value),
+      stock: parseInt(document.getElementById('stock').value, 10)
+    };
+    const ok = () => { mensaje(id ? 'Producto actualizado' : 'Producto creado', 'ok'); limpiar(); cargar(); };
+    const run = google.script.run.withSuccessHandler(ok).withFailureHandler(error);
+    if (id) run.actualizarProducto(Number(id), producto); else run.crearProducto(producto);
+  }
+
+  // READ (uno) para editar
+  function editar(id) {
+    google.script.run.withSuccessHandler(p => {
+      document.getElementById('id').value = p.id;
+      document.getElementById('nombre').value = p.nombre;
+      document.getElementById('precio').value = p.precio;
+      document.getElementById('stock').value = p.stock;
+      document.getElementById('tituloForm').textContent = 'Editar producto #' + p.id;
+      document.getElementById('btnGuardar').textContent = 'Actualizar';
+    }).withFailureHandler(error).obtenerProducto(id);
+  }
+
+  // DELETE
+  function eliminar(id) {
+    if (!confirm('¿Eliminar el producto #' + id + '?')) return;
+    google.script.run.withSuccessHandler(() => { mensaje('Producto eliminado', 'ok'); cargar(); })
+      .withFailureHandler(error).eliminarProducto(id);
+  }
+
+  function limpiar() {
+    document.getElementById('form').reset();
+    document.getElementById('id').value = '';
+    document.getElementById('tituloForm').textContent = 'Nuevo producto';
+    document.getElementById('btnGuardar').textContent = 'Crear';
+  }
+
+  cargar();
+</script>
+</body>
+</html>
