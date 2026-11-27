@@ -1,5 +1,5 @@
-// URL base de la API REST Spring Boot desplegada en Render
-const API_URL = 'https://REEMPLAZAR.onrender.com/api/productos';
+// URL base de la API REST Spring Boot corriendo en GitHub Codespaces (puerto 8080 público)
+const API_URL = 'https://producto-api-pjgvqp6vvq69c7xrp-8080.app.github.dev/api/productos';
 
 /** Sirve la página web del CRUD */
 function doGet() {

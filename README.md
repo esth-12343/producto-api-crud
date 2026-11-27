@@ -12,7 +12,7 @@ Entidad `Producto` (tabla `productos`): `id`, `nombre`, `precio`, `stock`.
 | Eliminar | DELETE | `/api/productos/{id}` |
 
 Ejecutar local: `./mvnw spring-boot:run` → http://localhost:8080/api/productos
-Despliegue: Render (Docker, ver `Dockerfile`).
+Despliegue: GitHub Codespaces (`.devcontainer`), puerto 8080 público. Alternativa: Docker (`Dockerfile`).
 
 ## Frontend (Google Apps Script)
 Carpeta `appscript/`:
