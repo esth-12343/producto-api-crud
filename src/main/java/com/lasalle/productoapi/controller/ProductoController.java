@@ -48,6 +48,7 @@ public class ProductoController {
             p.setNombre(datos.getNombre());
             p.setPrecio(datos.getPrecio());
             p.setStock(datos.getStock());
+            p.modelo = datos.modelo;
             return ResponseEntity.ok(repo.save(p));
         }).orElse(ResponseEntity.notFound().build());
     }
